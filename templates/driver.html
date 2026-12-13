@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading">
+    <div><span class="text-uppercase small text-primary fw-bold">Authorized device</span><h1>Driver GPS Panel</h1></div>
+  </div>
+  {% if route %}
+  <div class="driver-layout">
+    <div class="panel driver-control">
+      <h2>Assigned Bus</h2>
+      <div class="selected-bus"><div class="bus-emblem"><i class="fa-solid fa-bus"></i></div><div><span>{{ route.RouteID }}</span><h3>Bus {{ route.BusNumber }}</h3><p>{{ route.Source }} to {{ route.Destination }}</p></div></div>
+      <div class="gps-status" id="gpsStatus"><span></span> GPS stopped</div>
+      <div class="gps-grid">
+        <div><span>Latitude</span><strong id="latitude">--</strong></div>
+        <div><span>Longitude</span><strong id="longitude">--</strong></div>
+        <div><span>Accuracy</span><strong id="accuracy">--</strong></div>
+        <div><span>Last update</span><strong id="lastUpdate">--</strong></div>
+      </div>
+      <div class="d-flex gap-2 mt-4">
+        <button class="btn primary-btn" id="startGps" data-bus="{{ route.BusID }}"><i class="fa-solid fa-location-crosshairs me-2"></i>Start GPS</button>
+        <button class="btn btn-outline-secondary" id="stopGps" disabled><i class="fa-solid fa-stop me-2"></i>Stop</button>
+      </div>
+      <div id="gpsError" class="alert alert-danger mt-3 d-none"></div>
+    </div>
+    <div class="panel driver-map"><div id="driverMap"></div></div>
+  </div>
+  {% else %}
+  <div class="panel"><div class="empty-state"><i class="fa-solid fa-bus-slash"></i><p>No bus is assigned to this driver account.</p></div></div>
+  {% endif %}
+</div>
+<script type="application/json" id="driverRoute">{{ route|tojson }}</script>
+{% endblock %}

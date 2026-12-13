@@ -1,0 +1,48 @@
+{% extends "base.html" %}
+{% block title %}India Map and Places - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading">
+    <div><span class="text-uppercase small text-primary fw-bold">Geographical network</span><h1>India Places Explorer</h1></div>
+  </div>
+  <div class="panel mb-3">
+    <div class="row g-2 align-items-end">
+      <div class="col-lg-5">
+        <label class="form-label">Search India</label>
+        <input id="mapSearch" class="form-control" placeholder="Search city, district or place">
+      </div>
+      <div class="col-lg-3">
+        <label class="form-label">Quick location</label>
+        <select id="citySelect" class="form-select">
+          <option value="20.5937,78.9629,5">India</option>
+          <option value="15.9129,79.7400,7">Andhra Pradesh</option>
+          {% for city in cities %}
+          <option value="{{ city.Latitude }},{{ city.Longitude }},12">{{ city.Name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="col-lg-4">
+        <label class="form-label">OpenStreetMap points of interest</label>
+        <div class="d-flex flex-wrap gap-2">
+          <button class="btn btn-sm btn-outline-primary poi-filter" data-category="transport">Transport</button>
+          <button class="btn btn-sm btn-outline-primary poi-filter" data-category="food">Food</button>
+          <button class="btn btn-sm btn-outline-primary poi-filter" data-category="facilities">Facilities</button>
+          <button class="btn btn-sm btn-outline-primary poi-filter" data-category="other">Other</button>
+          <button class="btn btn-sm btn-outline-secondary" id="myLocation">My Location</button>
+          <button class="btn btn-sm btn-outline-secondary" id="clearMapFilters">Clear Filters</button>
+          <button class="btn btn-sm btn-outline-secondary" id="fullscreenMap">Fullscreen</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="india-map-layout">
+    <div class="panel p-2"><div id="indiaMap"></div></div>
+    <aside class="panel" id="placeResults">
+      <h2>Places</h2>
+      <p class="text-secondary small">Search or select a category to discover verified OpenStreetMap data.</p>
+      <div id="placeList"></div>
+    </aside>
+  </div>
+</div>
+<script type="application/json" id="cityData">{{ cities|tojson }}</script>
+{% endblock %}

@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% block title %}Search Buses - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading">
+    <div><span class="text-uppercase small text-primary fw-bold">Intercity travel</span><h1>Search Buses</h1></div>
+  </div>
+  <form class="bus-search-panel" method="get">
+    <div class="bus-search-field">
+      <label for="fromCity">From city</label>
+      <div><i class="fa-solid fa-location-arrow"></i><input id="fromCity" class="form-control" name="from" list="cities" placeholder="Leaving from" value="{{ request.args.get('from','') }}" required></div>
+    </div>
+    <div class="bus-search-field">
+      <label for="toCity">To city</label>
+      <div><i class="fa-solid fa-location-dot"></i><input id="toCity" class="form-control" name="to" list="cities" placeholder="Going to" value="{{ request.args.get('to','') }}" required></div>
+    </div>
+    <div class="bus-search-field">
+      <label for="travelDate">Travel date</label>
+      <div><i class="fa-solid fa-calendar-days"></i><input id="travelDate" class="form-control" type="date" name="journey_date" value="{{ request.args.get('journey_date','') }}"></div>
+    </div>
+    <div class="bus-search-field">
+      <label for="serviceType">Service type</label>
+      <div><i class="fa-solid fa-bus-simple"></i>
+        <select id="serviceType" class="form-select" name="service_type">
+          {% for type in service_types %}
+          <option value="{{ type }}" {{ 'selected' if request.args.get('service_type','All Bus Types') == type else '' }}>{{ type }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+    <button class="bus-search-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i><span>Search Buses</span></button>
+  </form>
+  <datalist id="cities">{% for city in cities %}<option value="{{ city.Name }}">{% endfor %}</datalist>
+  {% if search_error %}
+  <div class="alert alert-danger mt-3">{{ search_error }}</div>
+  {% endif %}
+  <div class="search-demo-note mt-3">
+    <i class="fa-solid fa-circle-info"></i>
+    <span><strong>Demonstration data.</strong> Bus records are sample data. Available seats are live only for this in-app sandbox; schedules and the ₹500 fare are not verified commercial offers.</span>
+  </div>
+  <div class="row g-4 mt-1 bus-results">
+    {% for route in routes %}
+    <div class="col-xl-6">
+      <article class="bus-result-card">
+        <div class="bus-result-head">
+          <div class="bus-result-icon"><i class="fa-solid fa-bus-simple"></i></div>
+          <div class="bus-result-title"><span>DEMO SERVICE · {{ route.RouteID }}</span><h2>{{ route.Operator }}</h2></div>
+          <span class="service-type-badge">{{ route.ServiceType or route.ServiceCategory }}</span>
+        </div>
+        <div class="bus-result-route">
+          <strong>{{ route.Source }}</strong>
+          <span><i class="fa-solid fa-arrow-right"></i></span>
+          <strong>{{ route.Destination }}</strong>
+        </div>
+        <div class="bus-result-meta">
+          <div><span>Bus</span><strong>{{ route.BusNumber }}</strong></div>
+          <div><span>Departure</span><strong>{{ route.DepartureTime or "Not published" }}</strong></div>
+          <div><span>Arrival</span><strong>{{ route.ArrivalTime or "Not published" }}</strong></div>
+          <div><span>Available seats</span><strong>{{ route.AvailableSeats }} / 20</strong></div>
+        </div>
+        <div class="bus-fare-row">
+          <span>Demonstration fare</span>
+          <strong>₹{{ route.DemoFare }} <small>/ seat</small></strong>
+        </div>
+        <details class="bus-result-stops"><summary>View ordered stops</summary><ol>{% for stop in route.Stops %}<li>{{ stop.Name }} ({{ stop.Latitude }}, {{ stop.Longitude }})</li>{% endfor %}</ol></details>
+        <div class="d-flex gap-2 mt-3">
+        <a class="btn primary-btn" href="{{ url_for('buses.booking', bus_id=route.BusID, journey_date=request.args.get('journey_date',''), passengers=request.args.get('passengers','1')) }}">Select Seats</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('buses.tracking', bus=route.BusID) }}">Open Live Tracking</a>
+        </div>
+      </article>
+    </div>
+    {% else %}
+    <div class="col-12"><div class="empty-state bus-empty"><i class="fa-solid fa-bus"></i><h2>No matching buses found</h2><p>Try another city or choose All Bus Types.</p></div></div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

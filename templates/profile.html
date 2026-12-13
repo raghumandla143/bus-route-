@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-wrap"><div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Account</span><h1>My Profile</h1></div></div><div class="profile-card panel"><div class="profile-avatar">{{ session.full_name[0]|upper }}</div><form method="post" class="profile-form"><div class="row g-3"><div class="col-md-6"><label class="form-label">Full name</label><input class="form-control" value="{{ session.full_name }}" disabled></div><div class="col-md-6"><label class="form-label">Email</label><input class="form-control" value="{{ session.email }}" disabled></div><div class="col-12"><label class="form-label">Phone number</label><input name="phone" class="form-control" value="{{ session.phone }}" required></div></div><button class="btn primary-btn mt-4">Save Changes</button></form></div></div>
+{% endblock %}

@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block title %}MAGIC BUS - Travel Smart. Track Live.{% endblock %}
+{% block content %}
+<header class="premium-header">
+  <div class="container premium-header-inner">
+    <a class="premium-brand" href="{{ url_for('index') }}">
+      <span class="brand-icon"><i class="fa-solid fa-bus-simple"></i></span>
+      <span><strong>MAGIC BUS</strong><small>Travel Smart. Track Live.</small></span>
+    </a>
+    <div class="header-actions">
+      {% if session.get('user_id') %}
+      <a class="header-icon" href="{{ url_for('dashboard.notifications') }}" aria-label="Notifications"><i class="fa-solid fa-bell"></i></a>
+      <a class="header-profile" href="{{ url_for('dashboard.profile') }}" aria-label="Profile"><i class="fa-solid fa-user"></i></a>
+      {% else %}
+      <a class="header-login" href="{{ url_for('auth.login') }}">Login</a>
+      <a class="header-register" href="{{ url_for('auth.register') }}">Register</a>
+      {% endif %}
+    </div>
+  </div>
+</header>
+
+<main class="premium-home">
+  <section class="premium-hero">
+    <div class="hero-shade"></div>
+    <div class="container hero-content">
+      <div class="hero-copy">
+        <span class="hero-kicker"><i class="fa-solid fa-location-dot"></i> Andhra Pradesh & India</span>
+        <h1>Book Your Bus.<br><span>Track Live!</span></h1>
+        <p>Search. Book. Track. Travel.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="booking-overlap">
+    <div class="container">
+      <div class="booking-panel">
+        <div class="booking-tabs" role="tablist">
+          <button class="booking-tab active" type="button" data-tab="ticket"><i class="fa-solid fa-ticket"></i> Book Ticket</button>
+          <button class="booking-tab" type="button" data-tab="track"><i class="fa-solid fa-satellite-dish"></i> Track Bus</button>
+        </div>
+
+        <form id="ticketForm" class="booking-form" action="{{ url_for('buses.search') }}" method="get">
+          <div class="booking-field">
+            <label>From city</label>
+            <div><i class="fa-solid fa-location-arrow"></i><input name="from" list="premiumCities" placeholder="Leaving from" required></div>
+          </div>
+          <button class="swap-button" type="button" id="swapCities" aria-label="Swap cities"><i class="fa-solid fa-arrow-right-arrow-left"></i></button>
+          <div class="booking-field">
+            <label>To city</label>
+            <div><i class="fa-solid fa-location-dot"></i><input name="to" list="premiumCities" placeholder="Going to" required></div>
+          </div>
+          <div class="booking-field date-field">
+            <label>Journey date</label>
+            <div><i class="fa-solid fa-calendar-days"></i><input name="journey_date" type="date" id="journeyDate"></div>
+          </div>
+          <div class="booking-field passenger-field">
+            <label>Passengers</label>
+            <div><i class="fa-solid fa-user-group"></i><select name="passengers"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option></select></div>
+          </div>
+          <div class="booking-field service-field">
+            <label>Service type</label>
+            <div><i class="fa-solid fa-bus-simple"></i><select name="service_type">
+              <option>All Bus Types</option><option>Ordinary</option><option>Express</option><option>Deluxe</option><option>Super Luxury</option><option>AC Bus</option><option>Non-AC Bus</option><option>Sleeper</option><option>Volvo</option><option>Electric Bus</option>
+            </select></div>
+          </div>
+          <button class="search-buses-button" type="submit"><i class="fa-solid fa-magnifying-glass"></i><span>Search Buses</span></button>
+          <datalist id="premiumCities">
+            <option value="Visakhapatnam"></option><option value="Vijayawada"></option><option value="Guntur"></option>
+            <option value="Nellore"></option><option value="Tirupati"></option><option value="Kadapa"></option>
+            <option value="Rajampet"></option><option value="Kurnool"></option><option value="Srikakulam"></option>
+          </datalist>
+        </form>
+
+        <form id="trackForm" class="booking-form track-form d-none" action="{{ url_for('buses.tracking') }}" method="get">
+          <div class="booking-field wide-field">
+            <label>Bus number or registration</label>
+            <div><i class="fa-solid fa-bus"></i><input name="bus" placeholder="Example: BUS101 or DEMO-101"></div>
+          </div>
+          <div class="booking-field wide-field">
+            <label>PNR or booking ID</label>
+            <div><i class="fa-solid fa-ticket"></i><input name="pnr" placeholder="Enter PNR / booking ID"></div>
+          </div>
+          <button class="search-buses-button" type="submit"><i class="fa-solid fa-location-crosshairs"></i><span>Track Now</span></button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <section class="service-section">
+    <div class="container">
+      <div class="row g-3 service-grid">
+        <div class="col-6 col-lg-3"><article class="service-card"><span class="service-icon purple"><i class="fa-solid fa-mobile-screen-button"></i></span><div><h3>Easy Booking</h3><p>Simple, quick reservations</p></div></article></div>
+        <div class="col-6 col-lg-3"><article class="service-card"><span class="service-icon blue"><i class="fa-solid fa-satellite-dish"></i></span><div><h3>Live GPS Tracking</h3><p>Authorized real-time updates</p></div></article></div>
+        <div class="col-6 col-lg-3"><article class="service-card"><span class="service-icon green"><i class="fa-solid fa-shield-halved"></i></span><div><h3>Safe &amp; Secure</h3><p>Protected passenger accounts</p></div></article></div>
+        <div class="col-6 col-lg-3"><article class="service-card"><span class="service-icon yellow"><i class="fa-solid fa-headset"></i></span><div><h3>24×7 Support</h3><p>Travel help when needed</p></div></article></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="container promo-section">
+    <div class="tracking-promo">
+      <div>
+        <span>Live journey updates</span>
+        <h2>Track Your Bus in Real Time</h2>
+        <p>Know exactly where your authorized bus is!</p>
+      </div>
+      <a class="promo-button" href="{{ url_for('buses.tracking') }}">Track Now <i class="fa-solid fa-arrow-right"></i></a>
+      <i class="promo-bus fa-solid fa-bus-simple"></i>
+    </div>
+  </section>
+
+  <section class="container homepage-map-section">
+    <div class="section-heading">
+      <div><span>Explore nearby</span><h2>Real-time Map</h2></div>
+      <a class="view-map-button" href="{{ url_for('buses.cities') }}"><i class="fa-solid fa-expand"></i> Explore Live Map</a>
+    </div>
+    <div class="home-map-wrap">
+      <div id="homeMap"></div>
+      <div class="home-map-controls">
+        <button type="button" id="homeMyLocation"><i class="fa-solid fa-location-crosshairs"></i><span>My Location</span></button>
+        <button type="button" id="homeNearbyStops"><i class="fa-solid fa-bus"></i><span>Bus Stops</span></button>
+        <button type="button" id="homeNearbyFood"><i class="fa-solid fa-utensils"></i><span>Restaurants</span></button>
+        <button type="button" id="homeTraffic"><i class="fa-solid fa-road"></i><span>Traffic</span></button>
+      </div>
+      <div class="home-map-status" id="homeMapStatus">Loading live map…</div>
+    </div>
+  </section>
+
+  <section class="container nearby-section">
+    <div class="section-heading"><div><span>Popular journeys</span><h2>Popular Bus Routes</h2></div></div>
+    <div class="nearby-grid">
+      <a class="nearby-card" href="{{ url_for('buses.search', **{'from': 'Visakhapatnam', 'to': 'Vijayawada'}) }}"><span class="nearby-icon purple"><i class="fa-solid fa-route"></i></span><div><strong>Visakhapatnam → Vijayawada</strong><small>Search available providers</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.search', **{'from': 'Vijayawada', 'to': 'Tirupati'}) }}"><span class="nearby-icon blue"><i class="fa-solid fa-route"></i></span><div><strong>Vijayawada → Tirupati</strong><small>Search available providers</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.search', **{'from': 'Kadapa', 'to': 'Kurnool'}) }}"><span class="nearby-icon orange"><i class="fa-solid fa-route"></i></span><div><strong>Kadapa → Kurnool</strong><small>Search available providers</small></div><i class="fa-solid fa-chevron-right"></i></a>
+    </div>
+  </section>
+
+  <section class="container nearby-section">
+    <div class="section-heading"><div><span>Explore Andhra Pradesh</span><h2>Popular Destinations</h2></div></div>
+    <div class="nearby-grid">
+      {% for city in ['Visakhapatnam','Vijayawada','Guntur','Tirupati','Kurnool','Nellore'] %}
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon cyan"><i class="fa-solid fa-city"></i></span><div><strong>{{ city }}</strong><small>Explore map and nearby places</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      {% endfor %}
+    </div>
+  </section>
+
+  <section class="container apsrtc-section">
+    <div class="section-heading"><div><span>Multiple booking platforms</span><h2>Online Bus Booking Partners</h2></div></div>
+    <div class="apsrtc-grid">
+      <a href="{{ url_for('buses.search') }}" class="apsrtc-card"><span><i class="fa-solid fa-magnifying-glass"></i></span><div><strong>Search Buses</strong><small>Compare routes in this app</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.my_bookings') }}" class="apsrtc-card"><span><i class="fa-solid fa-ticket"></i></span><div><strong>My Tickets</strong><small>View and track bookings</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.tracking') }}" class="apsrtc-card"><span><i class="fa-solid fa-location-crosshairs"></i></span><div><strong>Live Tracking</strong><small>Follow the bus route</small></div><i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </section>
+
+  <section class="container nearby-section">
+    <div class="section-heading"><div><span>Discover your area</span><h2>Nearby Places</h2></div></div>
+    <div class="nearby-grid">
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon blue"><i class="fa-solid fa-building"></i></span><div><strong>APSRTC Stations</strong><small>Official or verified providers</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon purple"><i class="fa-solid fa-bus-stop"></i></span><div><strong>Bus Stops</strong><small>Near my location</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon orange"><i class="fa-solid fa-utensils"></i></span><div><strong>Restaurants</strong><small>Food on the journey</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon cyan"><i class="fa-solid fa-bed"></i></span><div><strong>Hotels</strong><small>Near destination</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon green"><i class="fa-solid fa-hospital"></i></span><div><strong>Hospitals</strong><small>Medical facilities</small></div><i class="fa-solid fa-chevron-right"></i></a>
+      <a class="nearby-card" href="{{ url_for('buses.cities') }}"><span class="nearby-icon red"><i class="fa-solid fa-landmark"></i></span><div><strong>Railway Stations</strong><small>Transport connections</small></div><i class="fa-solid fa-chevron-right"></i></a>
+    </div>
+  </section>
+
+  <section class="container apsrtc-section">
+    <div class="section-heading"><div><span>Official external services</span><h2>APSRTC Services</h2></div></div>
+    <div class="apsrtc-grid">
+      <a href="{{ url_for('buses.search') }}" class="apsrtc-card"><span><i class="fa-solid fa-ticket"></i></span><div><strong>Book Bus Tickets</strong><small>MAGIC BUS seat booking</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.search') }}" class="apsrtc-card"><span><i class="fa-solid fa-clock"></i></span><div><strong>Check Timetables</strong><small>Available route schedules</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.tracking') }}" class="apsrtc-card"><span><i class="fa-solid fa-location-crosshairs"></i></span><div><strong>Track Buses</strong><small>In-app live location</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.cities') }}" class="apsrtc-card"><span><i class="fa-solid fa-building"></i></span><div><strong>Find Bus Stations</strong><small>Place discovery on MAGIC BUS</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.routes') }}" class="apsrtc-card"><span><i class="fa-solid fa-route"></i></span><div><strong>Explore Routes</strong><small>Stops and route details</small></div><i class="fa-solid fa-arrow-right"></i></a>
+      <a href="{{ url_for('buses.cities') }}" class="apsrtc-card"><span><i class="fa-solid fa-compass"></i></span><div><strong>Nearby Services</strong><small>Search stations and facilities</small></div><i class="fa-solid fa-arrow-right"></i></a>
+    </div>
+  </section>
+</main>
+
+<nav class="mobile-bottom-nav" aria-label="Mobile navigation">
+  <a class="active" href="{{ url_for('index') }}"><i class="fa-solid fa-house"></i><span>Home</span></a>
+  <a href="{{ url_for('buses.my_bookings') }}"><i class="fa-solid fa-ticket"></i><span>Bookings</span></a>
+  <a href="{{ url_for('dashboard.notifications') }}"><i class="fa-solid fa-bell"></i><span>Notifications</span></a>
+  <a href="{{ url_for('dashboard.profile') }}"><i class="fa-solid fa-user"></i><span>Profile</span></a>
+</nav>
+{% endblock %}

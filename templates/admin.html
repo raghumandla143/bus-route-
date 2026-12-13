@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}Admin - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Operations</span><h1>Admin Dashboard</h1></div></div>
+  <div class="row g-4">
+    <div class="col-md-4"><div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-route"></i></div><div><span>Routes</span><strong>{{ routes|length }}</strong></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-city"></i></div><div><span>Cities</span><strong>{{ cities|length }}</strong></div></div></div>
+    <div class="col-md-4"><div class="stat-card"><div class="stat-icon amber"><i class="fa-solid fa-satellite-dish"></i></div><div><span>Live sessions</span><strong>0</strong></div></div></div>
+  </div>
+  <div class="panel mt-4">
+    <h2>Route and stop management</h2>
+    <p class="text-secondary">All coordinates must be real, verified locations. Demo routes remain explicitly labelled.</p>
+    {% for route in routes %}
+    <div class="border rounded-3 p-3 mb-4">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <div><strong>{{ route.RouteID }}</strong><div>{{ route.Source }} → {{ route.Destination }}</div></div>
+        <span class="status {{ 'active' if route.Status == 'Active' else 'warning' }}">{{ route.DataType }}</span>
+      </div>
+      <div class="table-responsive">
+        <table class="table modern-table">
+          <thead><tr><th>#</th><th>Stop</th><th>City</th><th>Coordinates</th><th>Boarding</th><th>Dropping</th><th></th></tr></thead>
+          <tbody>
+          {% for stop in route.Stops|sort(attribute='Sequence') %}
+          <tr>
+            <td>{{ stop.Sequence or loop.index }}</td>
+            <td><strong>{{ stop.Name }}</strong><br><small>{{ stop.Address or '' }}</small></td>
+            <td>{{ stop.City or '' }}</td>
+            <td>{{ stop.Latitude }}, {{ stop.Longitude }}</td>
+            <td>{{ 'Yes' if stop.Boarding is not defined or stop.Boarding else 'No' }}</td>
+            <td>{{ 'Yes' if stop.Dropping is not defined or stop.Dropping else 'No' }}</td>
+            <td>
+              {% if stop.StopID %}
+              <details class="d-inline-block me-1">
+                <summary class="btn btn-sm btn-outline-primary" title="Edit stop"><i class="fa-solid fa-pen"></i></summary>
+                <form method="post" action="{{ url_for('buses.admin_add_stop') }}" class="border rounded p-3 mt-2 bg-white position-absolute" style="z-index:20;width:520px;max-width:85vw;">
+                  <input type="hidden" name="bus_id" value="{{ route.BusID }}">
+                  <input type="hidden" name="stop_id" value="{{ stop.StopID }}">
+                  <div class="row g-2">
+                    <div class="col-md-6"><label class="form-label">Stop name</label><input class="form-control" name="name" value="{{ stop.Name }}" required></div>
+                    <div class="col-md-6"><label class="form-label">City</label><input class="form-control" name="city" value="{{ stop.City or '' }}" required></div>
+                    <div class="col-12"><label class="form-label">Address</label><input class="form-control" name="address" value="{{ stop.Address or '' }}"></div>
+                    <div class="col-md-4"><label class="form-label">Latitude</label><input class="form-control" name="latitude" type="number" step="any" value="{{ stop.Latitude }}" required></div>
+                    <div class="col-md-4"><label class="form-label">Longitude</label><input class="form-control" name="longitude" type="number" step="any" value="{{ stop.Longitude }}" required></div>
+                    <div class="col-md-4"><label class="form-label">Sequence</label><input class="form-control" name="sequence" type="number" min="1" value="{{ stop.Sequence or loop.index }}"></div>
+                    <div class="col-md-6"><label class="form-label">Arrival</label><input class="form-control" name="expected_arrival" value="{{ stop.ExpectedArrival or '' }}"></div>
+                    <div class="col-md-6"><label class="form-label">Departure</label><input class="form-control" name="expected_departure" value="{{ stop.ExpectedDeparture or '' }}"></div>
+                    <div class="col-12">
+                      <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="boarding" {{ 'checked' if stop.Boarding is not defined or stop.Boarding }}><label class="form-check-label">Boarding</label></div>
+                      <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="dropping" {{ 'checked' if stop.Dropping is not defined or stop.Dropping }}><label class="form-check-label">Dropping</label></div>
+                    </div>
+                    <div class="col-12"><button class="btn primary-btn" type="submit">Save changes</button></div>
+                  </div>
+                </form>
+              </details>
+              <form method="post" action="{{ url_for('buses.admin_delete_stop', bus_id=route.BusID, stop_id=stop.StopID) }}" onsubmit="return confirm('Remove this stop?')">
+                <button class="btn btn-sm btn-outline-danger" type="submit"><i class="fa-solid fa-trash"></i></button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      <details class="mt-2">
+        <summary class="fw-semibold">Add or edit stop</summary>
+        <form method="post" action="{{ url_for('buses.admin_add_stop') }}" class="row g-2 mt-2">
+          <input type="hidden" name="bus_id" value="{{ route.BusID }}">
+          <div class="col-md-3"><label class="form-label">Stop name</label><input class="form-control" name="name" required></div>
+          <div class="col-md-3"><label class="form-label">City</label><input class="form-control" name="city" required></div>
+          <div class="col-md-6"><label class="form-label">Full address</label><input class="form-control" name="address"></div>
+          <div class="col-md-3"><label class="form-label">Latitude</label><input class="form-control" name="latitude" type="number" step="any" required></div>
+          <div class="col-md-3"><label class="form-label">Longitude</label><input class="form-control" name="longitude" type="number" step="any" required></div>
+          <div class="col-md-2"><label class="form-label">Sequence</label><input class="form-control" name="sequence" type="number" min="1" value="{{ route.Stops|length + 1 }}"></div>
+          <div class="col-md-2"><label class="form-label">Arrival</label><input class="form-control" name="expected_arrival" placeholder="08:30"></div>
+          <div class="col-md-2"><label class="form-label">Departure</label><input class="form-control" name="expected_departure" placeholder="08:35"></div>
+          <div class="col-md-6">
+            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="boarding" checked><label class="form-check-label">Boarding</label></div>
+            <div class="form-check form-check-inline"><input class="form-check-input" type="checkbox" name="dropping" checked><label class="form-check-label">Dropping</label></div>
+          </div>
+          <div class="col-md-3"><button class="btn primary-btn" type="submit">Save stop</button></div>
+        </form>
+      </details>
+    </div>
+    {% endfor %}
+  </div>
+</div>
+{% endblock %}

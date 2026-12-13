@@ -1,0 +1,14 @@
+services:
+  apna-bus-live:
+    build: .
+    ports:
+      - "5000:5000"
+    environment:
+      ENABLE_AWS: "false"
+      DATABASE_MODE: "sqlite"
+      SQLITE_PATH: "/data/citybus.db"
+      SECRET_KEY: "change-this-local-compose-secret"
+    volumes:
+      - citybus-data:/data
+volumes:
+  citybus-data:

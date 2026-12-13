@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}APSRTC Services - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Authorized integration later</span><h1>APSRTC Services</h1></div></div>
+  <div class="alert alert-info"><i class="fa-solid fa-circle-info me-2"></i>No timetable or live location is represented as official unless supplied by an authorized feed. Set <code>APSRTC_AUTHORIZED_FEED_URL</code> to enable the adapter.</div>
+  <div class="row g-4"><div class="col-lg-8"><div class="panel"><h2>Demonstration and scheduled services</h2><div class="table-responsive mt-3"><table class="table modern-table"><thead><tr><th>Service</th><th>Origin</th><th>Destination</th><th>GPS status</th></tr></thead><tbody>{% for route in routes %}<tr><td>{{ route.BusNumber }} · {{ route.ServiceCategory }}</td><td>{{ route.Source }}</td><td>{{ route.Destination }}</td><td><span class="status warning">{{ route.GPSAvailability }}</span></td></tr>{% endfor %}</tbody></table></div></div></div><div class="col-lg-4"><div class="panel"><h2>Provider status</h2><p class="text-secondary mt-3">Official feed: <strong>Not connected</strong></p><p>Only an authorized provider may change demo/scheduled labels to LIVE GPS.</p></div></div></div>
+</div>
+{% endblock %}

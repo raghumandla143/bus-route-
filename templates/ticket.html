@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Digital Ticket - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="panel ticket-card">
+    <div class="ticket-brand"><i class="fa-solid fa-bus-simple me-2"></i>MAGIC BUS</div>
+    <h1>Bus Ticket</h1>
+    <div class="row g-3 mt-2">
+      <div class="col-md-6"><span>Booking ID</span><strong>{{ booking.BookingID }}</strong></div>
+      <div class="col-md-6"><span>Ticket / PNR</span><strong>{{ booking.PNR }}</strong></div>
+      <div class="col-md-6"><span>Operator</span><strong>{{ booking.Operator }}</strong></div>
+      <div class="col-md-6"><span>Bus</span><strong>{{ booking.BusNumber }}</strong></div>
+      <div class="col-md-6"><span>From</span><strong>{{ booking.Source }}</strong></div>
+      <div class="col-md-6"><span>To</span><strong>{{ booking.Destination }}</strong></div>
+      <div class="col-md-6"><span>Seats</span><strong>{{ booking.SeatNumbers|join(", ") }}</strong></div>
+      <div class="col-md-6"><span>Payment</span><strong>{{ booking.PaymentStatus }}</strong></div>
+      <div class="col-md-6"><span>Booking Status</span><strong>{{ booking.Status }}</strong></div>
+      <div class="col-md-6"><span>Total</span><strong>₹{{ booking.FareBreakdown.Amount }}</strong></div>
+    </div>
+  </div>
+</div>
+{% endblock %}

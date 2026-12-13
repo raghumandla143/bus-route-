@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Records</span><h1>Search and Travel History</h1></div></div>
+  <div class="row g-4">
+    <div class="col-lg-5">
+      <div class="panel">
+        <div class="d-flex justify-content-between align-items-center mb-3"><h2>Recent Searches</h2>
+          {% if searches %}<form method="post" action="{{ url_for('dashboard.clear_search_history') }}"><button class="btn btn-sm btn-light">Clear</button></form>{% endif %}
+        </div>
+        {% if searches %}
+        <div class="activity-list">{% for search in searches %}
+          <a class="text-decoration-none text-dark d-flex gap-2 py-2 border-bottom" href="{{ url_for('buses.search', **{'from': search.From, 'to': search.To, 'journey_date': search.JourneyDate, 'passengers': search.Passengers}) }}">
+            <i class="fa-solid fa-magnifying-glass text-primary mt-1"></i><div><strong>{{ search.From }} → {{ search.To }}</strong><span>{{ search.JourneyDate or 'Date not selected' }} · {{ search.Passengers or '1' }} passenger(s)</span></div>
+          </a>
+        {% endfor %}</div>
+        {% else %}<div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>No recent searches.</p></div>{% endif %}
+      </div>
+    </div>
+    <div class="col-lg-7">
+      <div class="panel">
+        <h2 class="mb-3">Travel History</h2>
+        <div class="table-responsive"><table class="table modern-table"><thead><tr><th>History ID</th><th>Bus</th><th>Route</th><th>Travel date</th></tr></thead><tbody>
+          {% for entry in entries %}<tr><td>{{ entry.HistoryID[:8] }}</td><td><strong>{{ entry.BusID }}</strong></td><td>{{ entry.RouteID }}</td><td>{{ entry.TravelDate }}</td></tr>
+          {% else %}<tr><td colspan="4"><div class="empty-state"><i class="fa-solid fa-clock-rotate-left"></i><p>No travel history yet.</p></div></td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+      <div class="panel mt-4">
+        <h2 class="mb-3">Payment Transactions</h2>
+        <div class="table-responsive"><table class="table modern-table"><thead><tr><th>Payment ID</th><th>Booking</th><th>Amount</th><th>Status</th><th>Date</th></tr></thead><tbody>
+          {% for payment in payments %}<tr><td>{{ payment.PaymentID[:8] }}</td><td>{{ payment.BookingID[:8] }}</td><td>₹{{ payment.Amount }}</td><td>{{ payment.Status }}</td><td>{{ payment.CreatedAt[:10] }}</td></tr>
+          {% else %}<tr><td colspan="5"><div class="empty-state"><i class="fa-solid fa-credit-card"></i><p>No payment transactions yet.</p></div></td></tr>{% endfor %}
+        </tbody></table></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Book Bus - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">In-app reservation</span><h1>{{ route.Source }} to {{ route.Destination }}</h1></div></div>
+  <div class="row g-4">
+    <div class="col-lg-8">
+      <div class="panel">
+        <h2>Select seats</h2>
+        <p class="text-secondary">{{ route.BusNumber }} · {{ route.ServiceCategory }} · {{ journey_date or "Journey date not selected" }}</p>
+        <div id="seatGrid" class="d-flex flex-wrap gap-2" data-trip="{{ route.BusID }}">
+          {% for seat in seats %}
+          <button type="button" class="btn {{ 'btn-success' if seat.Status == 'available' else 'btn-secondary' }}" data-seat="{{ seat.SeatNumber }}" {{ 'disabled' if seat.Status != 'available' else '' }}>{{ seat.SeatNumber }}</button>
+          {% endfor %}
+        </div>
+        <div id="bookingError" class="alert alert-danger mt-3 d-none"></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="panel">
+        <h2>Payment summary</h2>
+        <p>Seats: <strong id="selectedSeats">None</strong></p>
+        <p>Fare per seat: <strong>₹500</strong></p>
+        <p>Total: <strong id="fareTotal">₹0</strong></p>
+        <button type="button" class="btn primary-btn w-100" id="payBooking">Confirm and Pay</button>
+        <small class="d-block text-secondary mt-3">Sandbox payment confirmation. No card details are collected.</small>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+  const selected = new Set();
+  const grid = document.getElementById("seatGrid");
+  const selectedSeats = document.getElementById("selectedSeats");
+  const fareTotal = document.getElementById("fareTotal");
+  const errorBox = document.getElementById("bookingError");
+  grid.querySelectorAll("[data-seat]").forEach(button => {
+    button.addEventListener("click", () => {
+      const seat = button.dataset.seat;
+      if (selected.has(seat)) {
+        selected.delete(seat);
+        button.className = "btn btn-success";
+      } else {
+        selected.add(seat);
+        button.className = "btn btn-primary";
+      }
+      const values = Array.from(selected);
+      selectedSeats.textContent = values.length ? values.join(", ") : "None";
+      fareTotal.textContent = "₹" + (values.length * 500);
+    });
+  });
+  document.getElementById("payBooking").addEventListener("click", async () => {
+    errorBox.classList.add("d-none");
+    if (!selected.size) {
+      errorBox.textContent = "Select at least one seat.";
+      errorBox.classList.remove("d-none");
+      return;
+    }
+    const headers = {"Content-Type":"application/json","X-CSRF-Token":document.querySelector('meta[name="csrf-token"]').content};
+    try {
+      const lock = await fetch("/api/v1/seats/lock", {method:"POST",headers,body:JSON.stringify({trip_id:grid.dataset.trip,seat_numbers:Array.from(selected)})});
+      const lockData = await lock.json();
+      if (!lock.ok) throw new Error(lockData.error || "Unable to lock seats");
+      const booked = await fetch("/api/v1/bookings", {method:"POST",headers,body:JSON.stringify({trip_id:grid.dataset.trip,seat_numbers:Array.from(selected),passengers:[{Name:{{ session.full_name|tojson }},Phone:{{ session.phone|tojson }},Email:{{ session.email|tojson }}}]})});
+      const booking = await booked.json();
+      if (!booked.ok) throw new Error(booking.error || "Unable to create booking");
+      const payment = await fetch("/api/v1/payments/create", {method:"POST",headers,body:JSON.stringify({booking_id:booking.BookingID})});
+      const paymentData = await payment.json();
+      if (!payment.ok) throw new Error(paymentData.error || "Unable to create payment");
+      const verified = await fetch("/api/v1/payments/verify", {method:"POST",headers,body:JSON.stringify({booking_id:booking.BookingID,payment_id:paymentData.PaymentID,sandbox:true})});
+      const verifiedData = await verified.json();
+      if (!verified.ok) throw new Error(verifiedData.error || "Payment verification failed");
+      window.location.href = "/my-bookings";
+    } catch (error) {
+      errorBox.textContent = error.message;
+      errorBox.classList.remove("d-none");
+    }
+  });
+});
+</script>
+{% endblock %}

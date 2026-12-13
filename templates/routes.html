@@ -1,0 +1,12 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Plan a journey</span><h1>Bus Routes</h1></div></div>
+  <form class="search-panel row g-2" method="get">
+    <div class="col-md-5"><input class="form-control" name="source" placeholder="Source location" value="{{ request.args.get('source','') }}"></div>
+    <div class="col-md-5"><input class="form-control" name="destination" placeholder="Destination" value="{{ request.args.get('destination','') }}"></div>
+    <div class="col-md-2"><button class="btn primary-btn w-100" type="submit"><i class="fa-solid fa-magnifying-glass me-2"></i>Search</button></div>
+  </form>
+  <div class="row g-4 mt-1">{% for route in routes %}<div class="col-lg-6"><article class="route-card"><div class="route-card-head"><div><span>{{ route.RouteID }}</span><h2>Bus {{ route.BusNumber }}</h2></div><span class="status {{ 'active' if route.Status == 'Active' else 'warning' }}">{{ route.Status }}</span></div><div class="route-line"><div><i class="fa-solid fa-circle-dot"></i><strong>{{ route.Source }}</strong></div><div class="line"></div><div><i class="fa-solid fa-location-dot"></i><strong>{{ route.Destination }}</strong></div></div><div class="route-meta"><span><i class="fa-solid fa-road me-2"></i>{{ route.Distance }}</span><span><i class="fa-solid fa-clock me-2"></i>~35 min</span></div><details><summary>View stops</summary><ol>{% for stop in route.Stops %}<li>{{ stop.Name }}</li>{% endfor %}</ol></details></article></div>{% else %}<div class="col-12"><div class="empty-state"><i class="fa-solid fa-route"></i><p>No matching routes found.</p></div></div>{% endfor %}</div>
+</div>
+{% endblock %}

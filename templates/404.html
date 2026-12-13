@@ -1,0 +1,4 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="error-page"><i class="fa-solid fa-route"></i><h1>We couldn't find that page</h1><p>The route may have changed.</p><a class="btn primary-btn" href="{{ url_for('index') }}">Return home</a></div>
+{% endblock %}

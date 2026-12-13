@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Overview</span><h1>Good day, {{ session.full_name.split()[0] }}</h1></div><a href="{{ url_for('buses.tracking') }}" class="btn primary-btn"><i class="fa-solid fa-location-crosshairs me-2"></i>Track Live</a></div>
+  <div class="row g-3 stat-grid">
+    <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon blue"><i class="fa-solid fa-bus"></i></div><div><span>Available buses</span><strong>{{ routes|length }}</strong></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon green"><i class="fa-solid fa-circle-check"></i></div><div><span>Active buses</span><strong>{{ active }}</strong></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon amber"><i class="fa-solid fa-route"></i></div><div><span>Available routes</span><strong>{{ routes|length }}</strong></div></div></div>
+    <div class="col-sm-6 col-xl-3"><div class="stat-card"><div class="stat-icon violet"><i class="fa-solid fa-bell"></i></div><div><span>Subscriptions</span><strong>{{ subscriptions|length }}</strong></div></div></div>
+  </div>
+  <div class="row g-4 mt-1">
+    <div class="col-xl-8"><div class="panel"><div class="panel-heading"><h2>Recently tracked buses</h2><a href="{{ url_for('buses.tracking') }}">View map</a></div>
+      <div class="table-responsive"><table class="table modern-table"><thead><tr><th>Bus</th><th>Route</th><th>Status</th><th>Nearest stop</th></tr></thead><tbody>
+      {% for route in routes %}
+      {% set location = latest.get(route.BusID) %}
+      <tr><td><strong>{{ route.BusNumber }}</strong></td><td>{{ route.Source }} → {{ route.Destination }}</td><td><span class="status {{ 'active' if route.Status == 'Active' else 'warning' }}">{{ route.Status }}</span></td><td>{{ location.NearestStop if location else 'No GPS data' }}</td></tr>
+      {% endfor %}</tbody></table></div>
+    </div></div>
+    <div class="col-xl-4"><div class="panel"><div class="panel-heading"><h2>Selected bus</h2></div>
+      {% set route = routes[0] if routes else none %}{% if route %}<div class="selected-bus"><div class="bus-emblem"><i class="fa-solid fa-bus"></i></div><div><span>{{ route.RouteID }}</span><h3>Bus {{ route.BusNumber }}</h3><p>{{ route.Source }} to {{ route.Destination }}</p></div></div>{% endif %}
+    </div></div>
+  </div>
+  <div class="row g-4 mt-1"><div class="col-12"><div class="panel"><div class="panel-heading"><h2>Recent travel history</h2><a href="{{ url_for('dashboard.history') }}">View all</a></div>{% if history %}<ul class="activity-list">{% for item in history[:4] %}<li><i class="fa-solid fa-location-dot"></i><div><strong>{{ item.BusID }}</strong><span>{{ item.TravelDate }}</span></div></li>{% endfor %}</ul>{% else %}<div class="empty-state"><i class="fa-solid fa-route"></i><p>No travel history yet.</p></div>{% endif %}</div></div></div>
+</div>
+{% endblock %}

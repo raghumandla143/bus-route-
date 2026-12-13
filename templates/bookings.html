@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}My Bookings - MAGIC BUS{% endblock %}
+{% block content %}
+<div class="page-wrap">
+  <div class="page-heading"><div><span class="text-uppercase small text-primary fw-bold">Travel</span><h1>My Bookings</h1></div></div>
+  <div class="panel">
+    {% if bookings %}
+    <div class="table-responsive">
+      <table class="table modern-table">
+        <thead><tr><th>PNR</th><th>Route</th><th>Seats</th><th>Payment</th><th>Status</th><th></th></tr></thead>
+        <tbody>
+        {% for booking in bookings %}
+        <tr>
+          <td><strong>{{ booking.PNR }}</strong></td>
+          <td>{{ booking.Source }} → {{ booking.Destination }}</td>
+          <td>{{ booking.SeatNumbers|join(", ") }}</td>
+          <td>{{ booking.PaymentStatus }}</td>
+          <td>{{ booking.Status }}</td>
+          <td>{% if booking.Status == "CONFIRMED" %}<a class="btn btn-sm primary-btn" href="{{ url_for('buses.digital_ticket', booking_id=booking.BookingID) }}">View Ticket</a>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+    <div class="empty-state"><i class="fa-solid fa-ticket"></i><p>No bookings yet.</p></div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}
